@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+
+<!-- Mirrored from localhost/admin-scripts.asp by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 24 Mar 2026 02:51:42 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>[eros] Admin: Scripts</title>
+<link rel="stylesheet" type="text/css" href="tomato.css?rel=2025.5">
+<% css(); %>
+<script src="tomato.js?rel=2025.5"></script>
+<script>
+//	
+MAX_BRIDGE_ID = 3;
+MAX_VLAN_ID = 15;
+MAXWAN_NUM = 4;
+MAX_PORT_ID = 4
+var xifs = [['wan','wan2','wan3','wan4','lan','lan1','lan2','lan3'],['WAN0','WAN1','WAN2','WAN3','LAN0','LAN1','LAN2','LAN3']];
+
+nvram = {
+	'script_init': '',
+	'script_shut': '',
+	'script_fire': '',
+	'script_wanup': '',
+	'script_mwanup': '',
+	'wl_unit': '0',
+	'http_id': 'TID3542708505caa3dc',
+	'web_mx': 'status,bwm',
+	'web_pb': '',
+	'os_updated': '0'};
+
+tabs = [['as-init', 'Init'],['as-shut', 'Halt'],['as-fire','Firewall'],['as-wanup', 'WAN Up (main)'],['as-mwanup', 'MultiWAN Up']];
+function tabSelect(name) {
+tabHigh(name);
+for (var i = 0; i < tabs.length; ++i) {
+var on = (name == tabs[i][0]);
+elem.display(tabs[i][0] + '-text', on);
+}
+E(name + '-text').focus();
+cookie.set('scripts_tab', name);
+}
+function wordWrap() {
+for (var i = 0; i < tabs.length; ++i) {
+var e = E(tabs[i][0] + '-text');
+var v = e.value;
+var s = e.style.display;
+var c = e.cloneNode(false);
+wrap = (E('as-wordwrap').checked ? 1 : 0);
+s = s ? s : "block";
+c.setAttribute('style', wrap ? 'display:' + s + ';white-space:pre-wrap' : 'display:' + s + ';white-space:pre;overflow-wrap:normal;overflow-x:scroll');
+e.parentNode.replaceChild(c, e);
+c.value = v;
+cookie.set('scripts_wrap', wrap);
+}
+}
+function save() {
+var i, t, n, x;
+for (i = 0; i < tabs.length; ++i) {
+t = tabs[i];
+n = E(t[0] + '-text').value.length;
+x = (t[0] == 'as-fire') ? 8192 : 4096;
+if (n > x) {
+tabSelect(t[0]);
+alert(t[1] + ' script is too long. Maximum allowed is ' + x + ' bytes.');
+return;
+}
+}
+form.submit('t_fom', 1);
+}
+function earlyInit() {
+for (var i = 0; i < tabs.length; ++i) {
+var t = tabs[i][0];
+E(t + '-text').value = nvram['script_' + t.replace('as-', '')];
+}
+tabSelect(cookie.get('scripts_tab') || 'as-init');
+insOvl();
+}
+</script>
+</head>
+<body>
+<form id="t_fom" method="post" action="http://localhost/tomato.cgi">
+<table id="container">
+<tr><td colspan="2" id="header">
+<div class="title"><a href="index.html">FreshTomato Archived 24/03/2026</a></div>
+<div class="version">Version 2025.5 on Netgear R8000<span class="blinking bl2"><script>
+anonupdate = {	update: 'no'
+};
+ anon_update()</script>&nbsp;</span></div>
+</td></tr>
+<tr id="body"><td id="navi"><script>navi()</script></td>
+<td id="content">
+<div id="ident">eros | <script>wikiLink();</script></div>
+<input type="hidden" name="_nextpage" value="admin-scripts.asp">
+<div class="section-title">Scripts</div>
+<div class="section">
+<script>
+tabCreate.apply(this, tabs);
+wrap = cookie.get('scripts_wrap') || 0;
+s = 'display:none;' + (wrap == 1 ? 'white-space:pre-wrap' : 'white-space:pre;overflow-wrap:normal;overflow-x:scroll');
+for (i = 0; i < tabs.length; ++i) {
+t = tabs[i][0];
+W('<textarea class="as-script" name="script_' + t.replace('as-', '') + '" id="' + t + '-text" style="' + s + '"><\/textarea>');
+}
+W('<div style="margin-top:20px"><input type="checkbox" id="as-wordwrap" onclick="wordWrap()" onchange="wordWrap()" ' + (wrap == 1 ? 'checked' : '') + '>&nbsp; Word Wrap<\/div>');
+</script>
+</div>
+<div class="section-title">Notes</div>
+<div class="section">
+<ul>
+<li>For <b>MultiWAN Up</b>, the active WAN number is passed as <b>$1</b>.</li>
+</ul>
+</div>
+<div id="footer">
+<span id="footer-msg"></span>
+<input type="button" value="Save" id="save-button" onclick="save()">
+<input type="button" value="Cancel" id="cancel-button" onclick="reloadPage();">
+</div>
+</td></tr>
+</table>
+</form>
+<script>earlyInit();</script>
+</body>
+
+<!-- Mirrored from localhost/admin-scripts.asp by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 24 Mar 2026 02:51:42 GMT -->
+</html>

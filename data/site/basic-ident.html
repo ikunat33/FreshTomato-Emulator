@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+
+<!-- Mirrored from localhost/basic-ident.asp by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 24 Mar 2026 02:51:20 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>[eros] Basic: Identification</title>
+<link rel="stylesheet" type="text/css" href="tomato.css?rel=2025.5">
+<% css(); %>
+<script src="tomato.js?rel=2025.5"></script>
+<script>
+//	
+MAX_BRIDGE_ID = 3;
+MAX_VLAN_ID = 15;
+MAXWAN_NUM = 4;
+MAX_PORT_ID = 4
+var xifs = [['wan','wan2','wan3','wan4','lan','lan1','lan2','lan3'],['WAN0','WAN1','WAN2','WAN3','LAN0','LAN1','LAN2','LAN3']];
+
+nvram = {
+	'router_name': 'eros',
+	'wan_hostname': 'eros',
+	'wan_domain': 'erebus',
+	'wl_unit': '0',
+	'http_id': 'TID3542708505caa3dc',
+	'web_mx': 'status,bwm',
+	'web_pb': '',
+	'os_updated': '0'};
+
+function verifyFields(focused, quiet) {
+if (!v_hostname('_wan_hostname', quiet)) return 0;
+if (!v_domain('_wan_domain', quiet)) return 0;
+return v_length('_router_name', quiet, 1) && v_length('_wan_hostname', quiet, 0) && v_length('_wan_domain', quiet, 0);
+}
+function save() {
+if (!verifyFields(null, false)) return;
+form.submit('t_fom', 1);
+}
+</script>
+</head>
+<body>
+<form id="t_fom" method="post" action="http://localhost/tomato.cgi">
+<table id="container">
+<tr><td colspan="2" id="header">
+<div class="title"><a href="index.html">FreshTomato Archived 24/03/2026</a></div>
+<div class="version">Version 2025.5 on Netgear R8000<span class="blinking bl2"><script>
+anonupdate = {	update: 'no'
+};
+ anon_update()</script>&nbsp;</span></div>
+</td></tr>
+<tr id="body"><td id="navi"><script>navi()</script></td>
+<td id="content">
+<div id="ident">eros | <script>wikiLink();</script></div>
+<input type="hidden" name="_nextpage" value="basic.asp">
+<input type="hidden" name="_service" value="*">
+<div class="section-title">Router Identification</div>
+<div class="section">
+<script>
+createFieldTable('', [
+{ title: 'Router Name', name: 'router_name', type: 'text', maxlen: 32, size: 34, suffix: '&nbsp; <small>Locally significant only, it doesn\'t affect the router operation/name-resolution<\/small>', value: nvram.router_name },
+{ title: 'Hostname', name: 'wan_hostname', type: 'text', maxlen: 63, size: 34, value: nvram.wan_hostname },
+{ title: 'Domain Name', name: 'wan_domain', type: 'text', maxlen: 32, size: 34, value: nvram.wan_domain }
+]);
+</script>
+</div>
+<div id="footer">
+<span id="footer-msg"></span>
+<input type="button" value="Save" id="save-button" onclick="save()">
+<input type="button" value="Cancel" id="cancel-button" onclick="reloadPage();">
+</div>
+</td></tr>
+</table>
+</form>
+<script>insOvl();verifyFields(null, true);</script>
+</body>
+
+<!-- Mirrored from localhost/basic-ident.asp by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 24 Mar 2026 02:51:20 GMT -->
+</html>

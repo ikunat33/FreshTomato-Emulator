@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+
+<!-- Mirrored from localhost/basic-ddns.asp by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 24 Mar 2026 02:51:20 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>[eros] Basic: DDNS Client</title>
+<link rel="stylesheet" type="text/css" href="tomato.css?rel=2025.5">
+<% css(); %>
+<script src="isup.jsx?_http_id=TID3542708505caa3dc"></script>
+<script src="tomato.js?rel=2025.5"></script>
+<script>
+//	
+MAX_BRIDGE_ID = 3;
+MAX_VLAN_ID = 15;
+MAXWAN_NUM = 4;
+MAX_PORT_ID = 4
+var xifs = [['wan','wan2','wan3','wan4','lan','lan1','lan2','lan3'],['WAN0','WAN1','WAN2','WAN3','LAN0','LAN1','LAN2','LAN3']];
+
+nvram = {
+	'ddnsx0': '',
+	'ddnsx1': '',
+	'ddnsx2': '',
+	'ddnsx3': '',
+	'ddnsx0_refresh': '28',
+	'ddnsx1_refresh': '28',
+	'ddnsx2_refresh': '28',
+	'ddnsx3_refresh': '28',
+	'ddnsx0_save': '1',
+	'ddnsx1_save': '1',
+	'ddnsx2_save': '1',
+	'ddnsx3_save': '1',
+	'ddnsx0_cktime': '10',
+	'ddnsx1_cktime': '10',
+	'ddnsx2_cktime': '10',
+	'ddnsx3_cktime': '10',
+	'ddnsx0_opendns': '0',
+	'ddnsx1_opendns': '0',
+	'ddnsx2_opendns': '0',
+	'ddnsx3_opendns': '0',
+	'ddnsx_custom_if': 'br0',
+	'wan_proto': 'dhcp',
+	'wan2_proto': 'disabled',
+	'wan3_proto': 'disabled',
+	'wan4_proto': 'disabled',
+	'wan_addget': '0',
+	'wan2_addget': '0',
+	'wan3_addget': '0',
+	'wan4_addget': '0',
+	'dnscrypt_proxy': '',
+	'stubby_proxy': '0',
+	'dnscrypt_priority': '',
+	'stubby_priority': '2',
+	'wl_unit': '0',
+	'http_id': 'TID3542708505caa3dc',
+	'web_mx': 'status,bwm',
+	'web_pb': '',
+	'os_updated': '0'};
+
+var clients_num = 4;
+var services = [
+['', 'None', '', ''],
+['changeip', 'ChangeIP (https)', 'https://www.changeip.com/', 'uh', 'Email Address'],
+['cloudflare', 'Cloudflare (https)', 'https://www.cloudflare.com/', 'phbnw', null, 'API token', null, 'Proxied', 'Create record if needed', 'Zone ID'],
+['dnsexit', 'DNS Exit (https)', 'https://www.dnsexit.com/', 'uh'],
+['dnshenet', 'dns.he.net (https)', 'https://dns.he.net/', 'u', 'Host name', 'DDNS key'],
+['dnsomatic', 'DNS-O-Matic (https)', 'https://www.dnsomatic.com/', 'uj', null, null, 'Domain <small>(optional)<\/small>'],
+['duckdns', 'Duck DNS (https)', 'https://www.duckdns.org/', 'tn', 'Domain'],
+['dyndns', 'DynDNS (https) - Dynamic', 'https://www.dyndns.com/', 'uhwmbs'],
+['dyndns-static', 'DynDNS (https) - Static', 'https://www.dyndns.com/', 'uhwmbs'],
+['dyndns-custom', 'DynDNS (https) - Custom', 'https://www.dyndns.com/', 'uhwmbs'],
+['easydns', 'easyDNS (https)', 'https://www.easydns.com/', 'uhwm'],
+['enom', 'eNom', 'https://www.enom.com/', 'ut', 'Domain'],
+['afraid', 'FreeDNS (https)', 'https://freedns.afraid.org/', 'n'],
+['heipv6tb', 'HE.net IPv6 Tunnel Broker (https)', 'https://www.tunnelbroker.net/', 'uh', 'Account Name', 'Update Key', 'Tunnel ID'],
+['namecheap', 'namecheap (https)', 'https://www.namecheap.com/', 'ut', 'Domain'],
+['noip', 'No-IP.com (https)', 'https://www.noip.com/', 'uh', 'Email Address', null, 'Hostname / Group'],
+['opendns', 'OpenDNS (https)', 'https://www.opendns.com/', 'uhoz', null, null, 'Network <small>(optional)<\/small>'],
+['ovh', 'OVH (https)', 'https://www.ovh.com/', 'uh'],
+['pairdomains', 'pairDOMAINS (https)', 'https://www.pairdomains.com/', 'uh'],
+['pubyun', 'PubYun [3322]', 'https://www.pubyun.com/', 'uhwmb'],
+['pubyun-static', 'PubYun [3322] - Static', 'https://www.pubyun.com/', 'uhwmb'],
+['zoneedit', 'ZoneEdit (https)', 'https://www.zoneedit.com/', 'uh'],
+['custom', 'Custom URL', '', 'c']];
+var opendns = ['208.67.222.222', '208.67.220.220'];
+var no_wan_mode;
+function show() {
+var i, j, k;
+for (i = 0; i < clients_num; ++i) {
+for (k = 1; k <= MAXWAN_NUM; k++) {
+j = (k > 1 ? k : '');
+E('_f_ddnsx'+i+'_wanip').options[k - 1].text = 'Use WAN'+(k - 1)+' IP '+(eval('ddnsx'+j+'_wanip') != '0.0.0.0' ? eval('ddnsx'+j+'_wanip') : '');
+}
+elem.setInnerHTML('str-update'+i, msgLoc(ddnsx_last[i]));
+elem.setInnerHTML('str-response'+i, msgLoc(ddnsx_msg[i]));
+}
+elem.setInnerHTML('o_dns', findDNS());
+}
+function msgLoc(s) {
+var r;
+s = s.trim().replace(/\n+/g, ' ');
+if (r = s.match(/^(.*?): (.*)/)) {
+r[2] = r[2].replace(/#RETRY (\d+) (\d+)/,
+function(s, min, num) {
+return '<small>('+((num >= 1) ? (num+'/10: ') : '')+'Automatically retrying in '+min+' minutes)<\/small>';
+}
+);
+return (new Date(r[1])).toLocaleString()+': '+r[2];
+}
+else if (s.length == 0)
+return '-';
+return s;
+}
+function mop(s) {
+var op, i;
+op = {};
+for (i = s.length - 1; i >= 0; --i)
+op[s.charAt(i)] = 1;
+return op;
+}
+function findDNS() {
+var i, j, k, a;
+var dns = [];
+for (k = 1; k <= MAXWAN_NUM; k++) {
+for (i = 0; i < stats.dns[k - 1].length; ++i) {
+for (j = 0; j < opendns.length; ++j) {
+stats.dns[k - 1][i] = stats.dns[k - 1][i].split(':')[0];
+if (stats.dns[k - 1][i] == opendns[j]) {
+stats.dns[k - 1][i] = '<i>'+stats.dns[k - 1][i]+'<\/i>';
+break;
+}
+}
+}
+stats.dns[k - 1] = stats.dns[k - 1].join(', ');
+}
+if ((nvram.dnscrypt_proxy == 1) || (nvram.stubby_proxy == 1)) {
+for (i = 0; i < stats.dns.length; ++i) {
+dns[i] = '<a href="advanced-dhcpdns.html">'+(nvram.dnscrypt_proxy == 1 ? 'dnscrypt-proxy' : 'Stubby')+'<\/a>';
+if ((nvram.dnscrypt_proxy == 1 && nvram.dnscrypt_priority == 2) || (nvram.stubby_proxy == 1 && nvram.stubby_priority == 2)) 
+stats.dns[i] = 'Only: '+dns[i];
+else if ((nvram.dnscrypt_proxy == 1 && nvram.dnscrypt_priority == 1) || (nvram.stubby_proxy == 1 && nvram.stubby_priority == 1)) 
+stats.dns[i] = 'In order of (failover) preference: '+dns[i]+(stats.dns[i] > '' ? ','+stats.dns[i] : '');
+else
+stats.dns[i] = 'Use all: '+dns[i]+(stats.dns[i] > '' ? ','+stats.dns[i] : '');
+}
+}
+for (i = 1; i <= MAXWAN_NUM; i++) {
+j = (i > 1 ? i : '');
+if (nvram['wan'+j+'_proto'] == 'disabled')
+stats.dns[i - 1] = '';
+else
+stats.dns[i - 1] = 'WAN'+(i - 1)+': &nbsp;'+stats.dns[i - 1]+'<br>';
+}
+stats.dns = stats.dns.join('');
+return stats.dns;
+}
+function verifyFields(focused, quiet) {
+var i, j, k, l;
+var data, b, e, ok = 1;
+var op;
+var enabled;
+var used_wans = [0, 0, 0, 0];
+var count_enabled_wans = 0;
+var txt = 'not available when <a href="advanced-dhcpdns.html">\'Use received DNS with user-entered DNS\'<\/a> is enabled';
+var set_custom_if = '';
+for (i = 0; i < clients_num; ++i) {
+for (j = 1; j <= MAXWAN_NUM; j++) {
+k = (j > 1) ? j : '';
+if (E('_f_opendns'+i+'_wan'+k).checked && E('_f_opendns'+i).checked) 
+used_wans[j - 1]++;
+if (!E('_f_opendns'+i).checked) 
+E('_f_opendns'+i+'_wan'+k).checked = 0;
+if (nvram['wan'+k+'_proto'] != 'disabled')
+count_enabled_wans++;
+}
+}
+no_wan_mode = 0
+for (i = 0; i < clients_num; ++i) {
+data = services[E('_f_service'+i).selectedIndex] || services[0];
+enabled = (data[0] != '');
+op = mop(data[3]);
+elem.display(PR('_f_ddnsx'+i+'_wanip'), enabled);
+elem.display(PR('_ddnsx'+i+'_refresh'), enabled);
+elem.display('spacer1_'+i, enabled);
+elem.display('spacer2_'+i, enabled);
+b = E('_f_ddnsx'+i+'_wanip').value == 'custom';
+e = E('_f_ddnsx'+i+'_wanip');
+elem.display(PR('_f_custom_ip'+i), b && enabled);
+if ((b) && enabled && (!v_ip('_f_custom_ip'+i, quiet)))
+ok = 0;
+else
+ferror.clear(e);
+if (!v_range('_ddnsx'+i+'_refresh', quiet, 0, 90))
+ok = 0;
+b = (E('_f_ddnsx'+i+'_wanip').value.indexOf('@') != -1);
+elem.display('nsx_'+i+'_cktime', b);
+if ((enabled) && (b) && !v_range('_f_ddnsx'+i+'_cktime', quiet, 5, 99999))
+ok = 0;
+else
+ferror.clear(e);
+elem.display(PR('url'+i), (enabled && (data[0] != 'custom')));
+elem.display(PR('_f_hosttop'+i), op.t);
+elem.display(PR('_f_user'+i), op.u);
+elem.display(PR('_f_pass'+i), op.u || op.p);
+elem.display(PR('_f_host'+i), op.h || op.j);
+elem.display(PR('_f_cust'+i), 'custmsg'+i, op.c);
+elem.display(PR('_f_wild'+i), op.w);
+elem.display(PR('_f_mx'+i), op.m);
+elem.display(PR('_f_bmx'+i), op.b);
+elem.display(PR('_f_opendns'+i), op.o);
+b = E('_f_opendns'+i).checked;
+for (j = 1; j <= MAXWAN_NUM; j++) {
+k = (j > 1) ? j : '';
+elem.display(PR('_f_opendns'+i+'_wan'+k), op.o && b);
+}
+elem.display(PR('_f_token'+i), op.n);
+elem.display(PR('_f_ddnsx'+i+'_save'), op.s);
+elem.display(PR('_f_force'+i), 'last-response'+i, enabled);
+elem.display('last-update'+i, enabled);
+if (enabled) {
+PR('_f_user'+i).cells[0].innerHTML = data[4] || 'Username';
+PR('_f_pass'+i).cells[0].innerHTML = data[5] || 'Password';
+PR('_f_host'+i).cells[0].innerHTML = data[6] || 'Hostname';
+PR('_f_wild'+i).cells[0].innerHTML = data[7] || 'Wildcard';
+PR('_f_bmx'+i).cells[0].innerHTML  = data[8] || 'Backup MX';
+PR('_f_token'+i).cells[0].innerHTML = data[9] || 'Token';
+e = E('url'+i);
+e.href = data[2];
+e.innerHTML = data[2];
+if (op.c) {
+e = E('_f_cust'+i);
+e.value = e.value.trim();
+if (e.value == '') {
+e.value = 'http://';
+}
+if (e.value.search(/http(s?):\/\/./) != 0) {
+ferror.set(e, 'Expecting a URL -- http://... or https://...', quiet);
+ok = 0;
+}
+else {
+if (!v_nodelim('_f_cust'+i, quiet, 'URL'))
+ok = 0;
+else
+ferror.clear(e);
+}
+}
+else if (op.n) {
+e = E('_f_token'+i);
+e.value = e.value.trim();
+if (e.value.search(/^[A-Za-z0-9]+/) == -1) {
+ferror.set(e, 'Invalid token', quiet);
+ok = 0;
+}
+else {
+if (!v_nodelim('_f_token'+i, quiet, 'Token'))
+ok = 0;
+else
+ferror.clear(e);
+}
+}
+else {
+if (((op.u) && (!v_length('_f_user'+i, quiet, 1) || !v_nodelim('_f_user'+i, quiet, 'Username'))) ||
+(!v_length('_f_pass'+i, quiet, 1) || !v_nodelim('_f_pass'+i, quiet, 'Password')) ||
+((op.m) && (!v_nodelim('_f_mx'+i, quiet, 'MX'))) ||
+(((op.h) && (!op.o) && (!v_length('_f_host'+i, quiet, 1)) || !v_nodelim('_f_host'+i, quiet, 'Hostname'))) ||
+((op.t) && (!v_length('_f_hosttop'+i, quiet, 1) || !v_nodelim('_f_hosttop'+i, quiet, 'Hostname')))) {
+ok = 0;
+}
+}
+if (data[0] == 'opendns') {
+for (j = 1; j <= MAXWAN_NUM; j++) {
+k = (j > 1) ? j : '';
+if ((nvram.dnscrypt_proxy == 1) || (nvram.stubby_proxy == 1)) {
+E('_f_opendns'+i).disabled = 1;
+E('_f_opendns'+i).checked = 0;
+elem.display('opendns_info'+i, 1);
+}
+else {
+E('_f_opendns'+i).disabled = 0;
+elem.display('opendns_info'+i, 0);
+}
+if ((nvram['wan'+k+'_proto'] == 'disabled') || (!E('_f_opendns'+i).checked) || (nvram['wan'+k+'_addget'] == 1) || (!E('_f_opendns'+i+'_wan'+k).checked && used_wans[j - 1])) {
+E('_f_opendns'+i+'_wan'+k).disabled = 1;
+E('_f_opendns'+i+'_wan'+k).checked = 0;
+if (nvram['wan'+k+'_addget'] == 1)
+elem.setInnerHTML('opendns_info'+i+j, txt);
+}
+else {
+E('_f_opendns'+i+'_wan'+k).disabled = 0;
+elem.setInnerHTML('opendns_info'+i+j, '');
+}
+}
+}
+} 
+for (j = 1; j <= MAXWAN_NUM; j++) {
+k = (j > 1) ? j : '';
+l = j - 1;
+if (nvram['wan'+k+'_proto'] == 'disabled') {
+if (count_enabled_wans == 0 && l == 0) { 
+no_wan_mode = 1; 
+E('_f_ddnsx'+i+'_wanip')[MAXWAN_NUM].disabled = 0;
+E('_f_ddnsx'+i+'_wanip')[MAXWAN_NUM].text = 'External address checker';
+}
+else {
+E('_f_ddnsx'+i+'_wanip')[l].disabled = 1;
+E('_f_ddnsx'+i+'_wanip')[l].selected = 0;
+E('_f_ddnsx'+i+'_wanip')[l + MAXWAN_NUM].disabled = 1;
+E('_f_ddnsx'+i+'_wanip')[l + MAXWAN_NUM].selected = 0;
+}
+}
+else {
+E('_f_ddnsx'+i+'_wanip')[l].disabled = 0;
+E('_f_ddnsx'+i+'_wanip')[l + MAXWAN_NUM].disabled = 0;
+}
+}
+b = (E('_f_ddnsx'+i+'_wanip').value.indexOf('@') != -1) && no_wan_mode && enabled;
+elem.display(E('nsx_'+i+'_custom_if'), b);
+e = E('_f_ddnsx'+i+'_custom_if');
+if (b) {
+if (focused && focused.id.indexOf('_custom_if') > 0) 
+set_custom_if = focused.value.trim();
+else
+set_custom_if = e.value.trim();
+if (set_custom_if.search(/^([a-z0-9\.]{2,6})$/) == -1) {
+ferror.set(e, 'Invalid/No interface name. Only "a-z 0-9 ." are allowed (2 - 6 characters)', quiet);
+ok = 0;
+}
+else
+ferror.clear(e);
+}
+else
+ferror.clear(e);
+}
+if (set_custom_if.length > 0) {
+for (i = 0; i < clients_num; ++i)
+E('_f_ddnsx'+i+'_custom_if').value = set_custom_if;
+}
+return ok;
+}
+function save() {
+var fom, i, j, k, l, m, s, data, a, b, op;
+var setopendns = [0, 0];
+var bits = [1, 2, 4, 8];
+if (!verifyFields(null, 0))
+return;
+fom = E('t_fom');
+fom.ddnsx_custom_if.value = no_wan_mode ? fom._f_ddnsx0_custom_if.value : ''; 
+for (k = 1; k <= MAXWAN_NUM; k++) {
+l = (k > 1 ? k : '');
+fom['wan'+l+'_dns'].disabled = 1; 
+fom['wan'+l+'_dns_auto'].disabled = 1; 
+fom['wan'+l+'_dns'].value = ''; 
+fom['wan'+l+'_dns_auto'].value = ''; 
+}
+for (i = 0; i < clients_num; ++i) {
+fom['ddnsx'+i+'_save'].value = (nvram['ddnsx'+i+'_save'] == 1 ? 1 : 0);
+fom['ddnsx'+i+'_ip'].value = (fom['_f_ddnsx'+i+'_wanip'].value == 'custom' ? fom['_f_custom_ip'+i].value : fom['_f_ddnsx'+i+'_wanip'].value);
+fom['ddnsx'+i+'_cktime'].disabled = 0; 
+fom['ddnsx'+i+'_cktime'].value = fom['_f_ddnsx'+i+'_cktime'].value > 0 ? fom['_f_ddnsx'+i+'_cktime'].value : fom['ddnsx'+i+'_cktime'].disabled = 1;
+fom['ddnsx'+i+'_opendns'].value = 0; 
+s = [];
+data = (services[fom['_f_service'+i].selectedIndex] || services[0]);
+s.push(data[0]);
+if (data[0] != '') {
+op = mop(data[3]);
+if ((op.u) || (op.p))
+s.push(fom['_f_user'+i].value+':'+fom['_f_pass'+i].value);
+else if (services[E('_f_service'+i).selectedIndex][0] == 'custom') { 
+a = E('_f_cust'+i);
+b = a.value.trim();
+if (b.indexOf('@') != -1) {
+a = b.split('//');
+b = a[1].split('@');
+a = b[0].split(':');
+if (a[0] && a[1])
+s.push(a[0]+':'+a[1]);
+else
+s.push('');
+}
+else
+s.push('');
+}
+else
+s.push('');
+if (op.t)
+s.push(fom['_f_hosttop'+i].value);
+else if ((op.h) || (op.j))
+s.push(fom['_f_host'+i].value);
+else
+s.push('');
+if (op.w)
+s.push(fom['_f_wild'+i].checked ? 1 : 0);
+else
+s.push('');
+if (op.m)
+s.push(fom['_f_mx'+i].value)
+else
+s.push('');
+if (op.b)
+s.push(fom['_f_bmx'+i].checked ? 1 : 0);
+else
+s.push('');
+if (op.c)
+s.push(fom['_f_cust'+i].value);
+else if (op.n)
+s.push(fom['_f_token'+i].value);
+else
+s.push('');
+if (op.s)
+fom['ddnsx'+i+'_save'].value = (fom['_f_ddnsx'+i+'_save'].checked ? 1 : 0);
+if (data[0] == 'opendns') {
+setopendns[i] = fom['_f_opendns'+i].checked;
+if (setopendns[i]) { 
+l = 0;
+for (j = 1; j <= MAXWAN_NUM; j++) {
+k = (j > 1) ? j : '';
+if (fom['_f_opendns'+i+'_wan'+k].checked) {
+l++;
+fom['ddnsx'+i+'_opendns'].value |= bits[j - 1];
+}
+}
+if (l == 0) {
+alert('You must select at least one WAN');
+return;
+}
+}
+}
+} 
+s = s.join('<');
+fom['ddnsx'+i].value = s;
+fom['ddnsx'+i+'_cache'].disabled = (!fom['_f_force'+i].checked) && (s == nvram['ddnsx'+i]); 
+fom['_f_force'+i].checked = 0; 
+nvram['ddnsx'+i] = s; 
+if (setopendns[i]) { 
+if (nvram['ddnsx'+i+'_opendns'] == fom['ddnsx'+i+'_opendns'].value) 
+continue;
+for (k = 1; k <= MAXWAN_NUM; k++) {
+l = (k > 1 ? k : '');
+if (((nvram['ddnsx'+i+'_opendns'] & bits[k - 1]) && fom['_f_opendns'+i+'_wan'+l].checked) ||
+((!(nvram['ddnsx'+i+'_opendns'] & bits[k - 1])) && !fom['_f_opendns'+i+'_wan'+l].checked)) { 
+continue;
+}
+else if ((!(nvram['ddnsx'+i+'_opendns'] & bits[k - 1])) && fom['_f_opendns'+i+'_wan'+l].checked) { 
+fom['wan'+l+'_dns'].disabled = 0;
+fom['wan'+l+'_dns'].value = opendns.join(' '); 
+fom['wan'+l+'_dns_auto'].disabled = 0;
+fom['wan'+l+'_dns_auto'].value = 0; 
+if (fom._service.value.indexOf('dnsmasq') < 0)
+fom._service.value += ',dnsmasq-restart';
+}
+else if ((nvram['ddnsx'+i+'_opendns'] & bits[k - 1]) && !fom['_f_opendns'+i+'_wan'+l].checked) { 
+fom['wan'+l+'_dns'].disabled = 0; 
+fom['wan'+l+'_dns_auto'].disabled = 0;
+fom['wan'+l+'_dns_auto'].value = 1; 
+if (fom._service.value.indexOf('dnsmasq') < 0)
+fom._service.value += ',dnsmasq-restart';
+//if (fom._service.value.indexOf('wan'+k) < 0) 
+//	fom._service.value += ',wan'+k+'-restart';
+}
+}
+nvram['ddnsx'+i+'_opendns'] = fom['ddnsx'+i+'_opendns'].value; 
+}
+else { 
+for (k = 1; k <= MAXWAN_NUM; k++) {
+l = (k > 1 ? k : '');
+if (nvram['ddnsx'+i+'_opendns'] & bits[k - 1]) {
+fom['wan'+l+'_dns'].disabled = 0; 
+fom['wan'+l+'_dns_auto'].disabled = 0;
+fom['wan'+l+'_dns_auto'].value = 1; 
+if (fom._service.value.indexOf('dnsmasq') < 0)
+fom._service.value += ',dnsmasq-restart';
+//if (fom._service.value.indexOf('wan'+k) < 0) 
+//	fom._service.value += ',wan'+k+'-restart';
+}
+}
+nvram['ddnsx'+i+'_opendns'] = 0; 
+E('_f_opendns'+i).checked = 0; 
+}
+}
+form.submit(fom, 1);
+fom._service.value = 'ddns-restart'; 
+}
+function init() {
+up.initPage(250, 5);
+}
+</script>
+</head>
+<body onload="init()">
+<form id="t_fom" method="post" action="http://localhost/tomato.cgi">
+<table id="container">
+<tr><td colspan="2" id="header">
+<div class="title"><a href="index.html">FreshTomato Archived 24/03/2026</a></div>
+<div class="version">Version 2025.5 on Netgear R8000<span class="blinking bl2"><script>
+anonupdate = {	update: 'no'
+};
+ anon_update()</script>&nbsp;</span></div>
+</td></tr>
+<tr id="body"><td id="navi"><script>navi()</script></td>
+<td id="content">
+<div id="ident">eros | <script>wikiLink();</script></div>
+<input type="hidden" name="_nextpage" value="basic-ddns.asp">
+<input type="hidden" name="_service" value="ddns-restart">
+<input type="hidden" name="wan_dns" value="" disabled="disabled">
+<input type="hidden" name="wan2_dns" value="" disabled="disabled">
+<input type="hidden" name="wan_dns_auto" value="" disabled="disabled">
+<input type="hidden" name="wan2_dns_auto" value="" disabled="disabled">
+<input type="hidden" name="ddnsx_custom_if">
+<input type="hidden" name="wan3_dns" value="" disabled="disabled">
+<input type="hidden" name="wan4_dns" value="" disabled="disabled">
+<input type="hidden" name="wan3_dns_auto" value="" disabled="disabled">
+<input type="hidden" name="wan4_dns_auto" value="" disabled="disabled">
+<input type="hidden" name="ddnsx0" value="">
+<input type="hidden" name="ddnsx1" value="">
+<input type="hidden" name="ddnsx0_cache" value="" disabled="disabled">
+<input type="hidden" name="ddnsx1_cache" value="" disabled="disabled">
+<input type="hidden" name="ddnsx0_ip" value="">
+<input type="hidden" name="ddnsx1_ip" value="">
+<input type="hidden" name="ddnsx0_save" value="">
+<input type="hidden" name="ddnsx1_save" value="">
+<input type="hidden" name="ddnsx0_cktime" value="">
+<input type="hidden" name="ddnsx1_cktime" value="">
+<input type="hidden" name="ddnsx0_opendns">
+<input type="hidden" name="ddnsx1_opendns">
+<input type="hidden" name="ddnsx2" value="">
+<input type="hidden" name="ddnsx3" value="">
+<input type="hidden" name="ddnsx2_cache" value="" disabled="disabled">
+<input type="hidden" name="ddnsx3_cache" value="" disabled="disabled">
+<input type="hidden" name="ddnsx2_ip" value="">
+<input type="hidden" name="ddnsx3_ip" value="">
+<input type="hidden" name="ddnsx2_save" value="">
+<input type="hidden" name="ddnsx3_save" value="">
+<input type="hidden" name="ddnsx2_cktime" value="">
+<input type="hidden" name="ddnsx3_cktime" value="">
+<input type="hidden" name="ddnsx2_opendns">
+<input type="hidden" name="ddnsx3_opendns">
+<script>
+var i, v, u, h, s, a;
+for (i = 0; i < clients_num; ++i) {
+W('<div class="section-title">Dynamic DNS Client '+(i + 1)+'<\/div><div class="section">');
+v = nvram['ddnsx'+i].split('<');
+if (v.length != 7)
+v = ['', '', '', 0, '', 0, ''];
+u = v[1].split(':');
+if (u.length != 2)
+u = ['', ''];
+h = (v[0] == '');
+s = eval('ddnsx'+i+'_ip_get');
+a = (s != '') && (s != 'wan') && (s != 'wan2')
+&& (s != 'wan3') && (s != 'wan4')
+&& (s.indexOf('@') != 0) && (s != '0.0.0.0') && (s != '10.1.1.1');
+createFieldTable('', [
+{ title: 'Service', name: 'f_service'+i, type: 'select', options: services, value: v[0] },
+{ title: 'URL', indent: 2, text: '<a href="#" id="url'+i+'" target="tomato-ext-ddns"><\/a>', hidden: 1 },
+{ title: 'Hostname', name: 'f_hosttop'+i, type: 'text', maxlen: 96, size: 35, value: v[2], hidden: 1 },
+{ title: 'Username', name: 'f_user'+i, type: 'text', maxlen: 64, size: 35, value: u[0], hidden: 1 },
+{ title: 'Password', name: 'f_pass'+i, type: 'text', autocomplete: 'off', maxlen: 64, size: 35, value: u[1], hidden: 1 },
+{ title: 'Hostname', name: 'f_host'+i, type: 'text', maxlen: 255, size: 80, value: v[2], hidden: 1 },
+{ title: 'URL', name: 'f_cust'+i, type: 'text', maxlen: 255, size: 80, value: v[6], hidden: 1 },
+{ title: ' ', text: '(Use @IP <b>OR<\/b> @IP6 for the current IP(v6) address)', rid: ('custmsg'+i), hidden: 1 },
+{ title: 'Wildcard', indent: 2, name: 'f_wild'+i, type: 'checkbox', value: v[3] != '0', hidden: 1 },
+{ title: 'MX', name: 'f_mx'+i, type: 'text', maxlen: 32, size: 35, value: v[4], hidden: 1 },
+{ title: 'Backup MX', indent: 2, name: 'f_bmx'+i, type: 'checkbox', value: v[5] != '0', hidden: 1 },
+{ title: 'Use as DNS', name: 'f_opendns'+i, type: 'checkbox', value: (nvram['ddnsx'+i+'_opendns'] > 0), suffix: '<span id="opendns_info'+i+'">not available when using <a href="advanced-dhcpdns.asp">Stubby/dnscrypt-proxy<\/a><\/span>', hidden: 1 },
+{ title: 'WAN0', indent: 2, name: 'f_opendns'+i+'_wan', type: 'checkbox', value: (nvram['ddnsx'+i+'_opendns'] & 0x01), suffix: '<span id="opendns_info'+i+'1">&nbsp;<\/span>', hidden: 1 },
+{ title: 'WAN1', indent: 2, name: 'f_opendns'+i+'_wan2', type: 'checkbox', value: (nvram['ddnsx'+i+'_opendns'] & 0x02), suffix: '<span id="opendns_info'+i+'2">&nbsp;<\/span>', hidden: 1 },
+{ title: 'WAN2', indent: 2, name: 'f_opendns'+i+'_wan3', type: 'checkbox', value: (nvram['ddnsx'+i+'_opendns'] & 0x04), suffix: '<span id="opendns_info'+i+'3">&nbsp;<\/span>', hidden: 1 },
+{ title: 'WAN3', indent: 2, name: 'f_opendns'+i+'_wan4', type: 'checkbox', value: (nvram['ddnsx'+i+'_opendns'] & 0x08), suffix: '<span id="opendns_info'+i+'4">&nbsp;<\/span>', hidden: 1 },
+{ title: 'Token', name: 'f_token'+i, type: 'text', maxlen: 255, size: 80, value: v[6], hidden: 1 },
+{ title: 'Save state when IP changes (nvram commit)', name: 'f_ddnsx'+i+'_save', type: 'checkbox', value: nvram['ddnsx'+i+'_save'] == 1, hidden: 1 },
+{ title: 'Force next update', name: 'f_force'+i, type: 'checkbox', value: 0, hidden: 1 },
+{ title: '', rid: 'spacer1_'+i },
+{ title: 'IP address', multi: [
+{ name: 'f_ddnsx'+i+'_wanip', type: 'select', options: [['wan','Use WAN0 IP'],['wan2','Use WAN1 IP' ],
+['wan3','Use WAN2 IP' ],['wan4','Use WAN3 IP' ],
+['@1','External WAN0 IP checker'],['@2','External WAN1 IP checker'],
+['@3','External WAN2 IP checker'],['@4','External WAN3 IP checker'],
+['0.0.0.0','Offline (0.0.0.0)'],['10.1.1.1','Offline (10.1.1.1)'],['custom','Custom IP Address...']], value: (a ? 'custom' : s) },
+{ name: 'f_ddnsx'+i+'_custom_if', type: 'text', maxlen: 6, size: 6, prefix: '<span id="nsx_'+i+'_custom_if"><span id="note_cktime1_'+i+'a">interface:<\/span>', suffix: '<\/span>', value: nvram['ddnsx_custom_if'] },
+{ name: 'f_ddnsx'+i+'_cktime', type: 'text', maxlen: 5, size: 6, prefix: '<span id="nsx_'+i+'_cktime"><span id="note_cktime1_'+i+'b">every:<\/span>', suffix: '<span id="note_cktime2_'+i+'">mins (5 - 99999, default: 10)<\/span><\/span>', value: nvram['ddnsx'+i+'_cktime'] } ] },
+{ title: 'Custom IP address', indent: 2, name: 'f_custom_ip'+i, type: 'text', maxlen: 15, size: 20, value: (a ? s : ''), hidden: !a },
+{ title: 'Auto refresh every', name: 'ddnsx'+i+'_refresh', type: 'text', maxlen: 8, size: 8, suffix: '<small> days (0 - disable)<\/small>', value: fixInt(nvram['ddnsx'+i+'_refresh'], 0, 90, 28) },
+{ title: '', rid: 'spacer2_'+i },
+{ title: 'Last IP Address', custom: '<span id="str-update'+i+'"><\/span>', rid: 'last-update'+i, hidden: 1 },
+{ title: 'Last Result', custom: '<span id="str-response'+i+'"><\/span>', rid: 'last-response'+i, hidden: h }
+]);
+W('<\/div>');
+}
+W('<div class="section-title"><\/div><div class="section">');
+createFieldTable('', [ { title: 'Current DNS:', text: '<span id="o_dns">&nbsp;<\/span>' } ]);
+W('<\/div>');
+</script>
+<div id="footer">
+<span id="footer-msg"></span>
+<input type="button" value="Save" id="save-button" onclick="save()">
+<input type="button" value="Cancel" id="cancel-button" onclick="reloadPage();">
+</div>
+</td></tr>
+</table>
+</form>
+<script>insOvl();verifyFields(null, 1);</script>
+</body>
+
+<!-- Mirrored from localhost/basic-ddns.asp by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 24 Mar 2026 02:51:20 GMT -->
+</html>

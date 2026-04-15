@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+
+<!-- Mirrored from localhost/advanced-wireless.asp by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 24 Mar 2026 02:51:21 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>[eros] Advanced: Wireless</title>
+<link rel="stylesheet" type="text/css" href="tomato.css?rel=2025.5">
+<% css(); %>
+<script src="tomato.js?rel=2025.5"></script>
+<script src="wireless.jsx?_http_id=TID3542708505caa3dc"></script>
+<script>
+//	
+MAX_BRIDGE_ID = 3;
+MAX_VLAN_ID = 15;
+MAXWAN_NUM = 4;
+MAX_PORT_ID = 4
+var xifs = [['wan','wan2','wan3','wan4','lan','lan1','lan2','lan3'],['WAN0','WAN1','WAN2','WAN3','LAN0','LAN1','LAN2','LAN3']];
+
+nvram = {
+	't_model_name': 'Netgear R8000',
+	'wl_security_mode': 'disabled',
+	'wl1_security_mode': 'disabled',
+	'wl0_security_mode': 'disabled',
+	'wl2_security_mode': 'disabled',
+	'wl_auth': '0',
+	'wl1_auth': '0',
+	'wl0_auth': '0',
+	'wl2_auth': '0',
+	'wl_bcn': '100',
+	'wl1_bcn': '100',
+	'wl0_bcn': '100',
+	'wl2_bcn': '100',
+	'wl_dtim': '1',
+	'wl1_dtim': '1',
+	'wl0_dtim': '1',
+	'wl2_dtim': '1',
+	'wl_frag': '2346',
+	'wl1_frag': '2346',
+	'wl0_frag': '2346',
+	'wl2_frag': '2346',
+	'wl_frameburst': 'off',
+	'wl1_frameburst': 'off',
+	'wl0_frameburst': 'off',
+	'wl2_frameburst': 'off',
+	'wl_gmode_protection': 'off',
+	'wl1_gmode_protection': 'off',
+	'wl0_gmode_protection': 'off',
+	'wl2_gmode_protection': 'off',
+	'wl_plcphdr': 'long',
+	'wl1_plcphdr': 'long',
+	'wl0_plcphdr': 'long',
+	'wl2_plcphdr': 'long',
+	'wl_rate': '0',
+	'wl1_rate': '0',
+	'wl0_rate': '0',
+	'wl2_rate': '0',
+	'wl_rateset': 'default',
+	'wl1_rateset': 'default',
+	'wl0_rateset': 'default',
+	'wl2_rateset': 'default',
+	'wl_rts': '2347',
+	'wl1_rts': '2347',
+	'wl0_rts': '2347',
+	'wl2_rts': '2347',
+	'wl_wme': 'auto',
+	'wl1_wme': 'on',
+	'wl0_wme': 'on',
+	'wl2_wme': 'on',
+	'wl_wme_no_ack': 'off',
+	'wl1_wme_no_ack': 'off',
+	'wl0_wme_no_ack': 'off',
+	'wl2_wme_no_ack': 'off',
+	'wl_wme_apsd': 'on',
+	'wl1_wme_apsd': 'on',
+	'wl0_wme_apsd': 'on',
+	'wl2_wme_apsd': 'on',
+	'wl_txpwr': '0',
+	'wl1_txpwr': '0',
+	'wl0_txpwr': '0',
+	'wl2_txpwr': '0',
+	'wl_mrate': '0',
+	'wl1_mrate': '0',
+	'wl0_mrate': '0',
+	'wl2_mrate': '0',
+	't_features': '0x1C1',
+	'wl_distance': '',
+	'wl1_distance': '',
+	'wl0_distance': '',
+	'wl2_distance': '',
+	'wl_psta_inact': '0',
+	'wl1_psta_inact': '0',
+	'wl0_psta_inact': '0',
+	'wl2_psta_inact': '0',
+	'wl_mode': 'ap',
+	'wl1_mode': 'ap',
+	'wl0_mode': 'ap',
+	'wl2_mode': 'ap',
+	'wl_maxassoc': '32',
+	'wl1_maxassoc': '32',
+	'wl0_maxassoc': '32',
+	'wl2_maxassoc': '32',
+	'wl_bss_maxassoc': '32',
+	'wl1_bss_maxassoc': '32',
+	'wl0_bss_maxassoc': '32',
+	'wl2_bss_maxassoc': '32',
+	'wlx_hpamp': '',
+	'wlx_hperx': '',
+	'wl_reg_mode': 'off',
+	'wl1_reg_mode': 'off',
+	'wl0_reg_mode': 'off',
+	'wl2_reg_mode': 'off',
+	'wl_country_code': 'SG',
+	'wl1_country_code': 'CA',
+	'wl0_country_code': 'CA',
+	'wl2_country_code': 'CA',
+	'0:ccode': 'CA',
+	'1:ccode': 'CA',
+	'2:ccode': 'CA',
+	'pci/1/1/ccode': '',
+	'pci/2/1/ccode': '',
+	'pci/3/1/ccode': '',
+	'wl_country_rev': '12',
+	'wl1_country_rev': '12',
+	'wl0_country_rev': '12',
+	'wl2_country_rev': '12',
+	'0:regrev': '12',
+	'1:regrev': '12',
+	'2:regrev': '12',
+	'pci/1/1/regrev': '',
+	'pci/2/1/regrev': '',
+	'pci/3/1/regrev': '',
+	'wl_btc_mode': '0',
+	'wl1_btc_mode': '0',
+	'wl0_btc_mode': '0',
+	'wl2_btc_mode': '0',
+	'wl_mimo_preamble': 'mm',
+	'wl1_mimo_preamble': 'mm',
+	'wl0_mimo_preamble': 'mm',
+	'wl2_mimo_preamble': 'mm',
+	'wl_obss_coex': '0',
+	'wl1_obss_coex': '0',
+	'wl0_obss_coex': '0',
+	'wl2_obss_coex': '0',
+	'wl_mitigation': '0',
+	'wl1_mitigation': '0',
+	'wl0_mitigation': '0',
+	'wl2_mitigation': '0',
+	'wl_mitigation_ac': '0',
+	'wl1_mitigation_ac': '0',
+	'wl0_mitigation_ac': '0',
+	'wl2_mitigation_ac': '0',
+	'wl_nband': '2',
+	'wl1_nband': '1',
+	'wl0_nband': '2',
+	'wl2_nband': '1',
+	'wl_phytype': 'n',
+	'wl1_phytype': 'v',
+	'wl0_phytype': 'v',
+	'wl2_phytype': 'v',
+	'wl_corerev': '',
+	'wl1_corerev': '49',
+	'wl0_corerev': '49',
+	'wl2_corerev': '49',
+	'wl_igs': '0',
+	'wl1_igs': '0',
+	'wl0_igs': '0',
+	'wl2_igs': '0',
+	'wl_wmf_bss_enable': '0',
+	'wl1_wmf_bss_enable': '0',
+	'wl0_wmf_bss_enable': '0',
+	'wl2_wmf_bss_enable': '0',
+	'wl_wmf_ucigmp_query': '0',
+	'wl1_wmf_ucigmp_query': '0',
+	'wl0_wmf_ucigmp_query': '0',
+	'wl2_wmf_ucigmp_query': '0',
+	'wl_wmf_mdata_sendup': '0',
+	'wl1_wmf_mdata_sendup': '0',
+	'wl0_wmf_mdata_sendup': '0',
+	'wl2_wmf_mdata_sendup': '0',
+	'wl_wmf_ucast_upnp': '0',
+	'wl1_wmf_ucast_upnp': '0',
+	'wl0_wmf_ucast_upnp': '0',
+	'wl2_wmf_ucast_upnp': '0',
+	'wl_wmf_igmpq_filter': '0',
+	'wl1_wmf_igmpq_filter': '0',
+	'wl0_wmf_igmpq_filter': '0',
+	'wl2_wmf_igmpq_filter': '0',
+	'wl_optimizexbox': '0',
+	'wl1_optimizexbox': '0',
+	'wl0_optimizexbox': '0',
+	'wl2_optimizexbox': '0',
+	'wl_atf': '0',
+	'wl1_atf': '0',
+	'wl0_atf': '0',
+	'wl2_atf': '0',
+	'wl_turbo_qam': '1',
+	'wl1_turbo_qam': '1',
+	'wl0_turbo_qam': '1',
+	'wl2_turbo_qam': '1',
+	'wl_txbf': '1',
+	'wl1_txbf': '1',
+	'wl0_txbf': '1',
+	'wl2_txbf': '1',
+	'wl_txbf_bfr_cap': '1',
+	'wl1_txbf_bfr_cap': '1',
+	'wl0_txbf_bfr_cap': '1',
+	'wl2_txbf_bfr_cap': '1',
+	'wl_txbf_bfe_cap': '1',
+	'wl1_txbf_bfe_cap': '1',
+	'wl0_txbf_bfe_cap': '1',
+	'wl2_txbf_bfe_cap': '1',
+	'wl_itxbf': '1',
+	'wl1_itxbf': '1',
+	'wl0_itxbf': '1',
+	'wl2_itxbf': '1',
+	'wl_txbf_imp': '1',
+	'wl1_txbf_imp': '1',
+	'wl0_txbf_imp': '1',
+	'wl2_txbf_imp': '1',
+	'wl_mumimo': '',
+	'wl1_mumimo': '',
+	'wl0_mumimo': '',
+	'wl2_mumimo': '',
+	'wl_mu_features': '',
+	'wl1_mu_features': '',
+	'wl0_mu_features': '',
+	'wl2_mu_features': '',
+	'wl_mfp': '0',
+	'wl1_mfp': '0',
+	'wl0_mfp': '0',
+	'wl2_mfp': '0',
+	'wl_user_rssi': '0',
+	'wl1_user_rssi': '0',
+	'wl0_user_rssi': '0',
+	'wl2_user_rssi': '0',
+	'wl_unit': '0',
+	'http_id': 'TID3542708505caa3dc',
+	'web_mx': 'status,bwm',
+	'web_pb': '',
+	'os_updated': '0'};
+
+//	
+wl_countries = [ ['#a','#a (debug)'],['#r','#r (debug)'],['0A','0A'],['0B','0B'],['0C','0C'],['AD','AD'],['AE','U.AR. EMIRATES'],['AF','AFGHANISTAN'],['AG','AG'],['AI','AI'],['AL','ALBANIA'],['AM','AM'],['AN','AN'],['AR','ARGENTINA'],['AS','AS'],['AT','AUSTRIA'],['AU','AUSTRALIA'],['AW','AW'],['AZ','AZ'],['BA','BA'],['BB','BB'],['BD','BD'],['BE','BELGIUM'],['BF','BF'],['BG','BULGARIA'],['BH','BAHRAIN'],['BI','BI'],['BJ','BJ'],['BM','BM'],['BN','BN'],['BO','BO'],['BR','BRAZIL'],['BS','BS'],['BT','BT'],['BW','BW'],['BZ','BZ'],['CA','CANADA'],['CD','CD'],['CF','CF'],['CG','CONGO'],['CH','SWITZERLAND'],['CI','CI'],['CK','CK'],['CL','CHILE'],['CM','CM'],['CO','COLOMBIA'],['CR','CR'],['CV','CV'],['CX','CX'],['CY','CY'],['CZ','CZECH REPUBLIC'],['DE','GERMANY'],['DK','DENMARK'],['DM','DM'],['DO','DOMINICAN REP.'],['DZ','ALGERIA'],['E0','E0'],['EC','ECUADOR'],['EE','ESTONIA'],['EH','EH'],['ES','SPAIN'],['ET','ETHIOPIA'],['EU','EUROPE'],['FI','FINLAND'],['FJ','FJ'],['FK','FK'],['FM','MICRONESIA'],['FO','FO'],['FR','FRANCE'],['GA','GA'],['GB','GREAT BRITAIN'],['GD','GD'],['GE','GE'],['GF','GF'],['GG','GG'],['GH','GH'],['GI','GI'],['GM','GM'],['GN','GN'],['GP','GP'],['GQ','GQ'],['GR','GREECE'],['GW','GW'],['GY','GY'],['HK','HONG KONG'],['HN','HONDURAS'],['HR','CROATIA'],['HT','HAITI'],['HU','HUNGARY'],['ID','INDONESIA'],['IE','IRELAND'],['IL','ISRAEL'],['IM','IM'],['IN','INDIA'],['IO','IO'],['IQ','IRAQ'],['IS','ICELAND'],['IT','ITALY'],['J0','J0'],['JE','JE'],['JM','JAMAICA'],['JO','JO'],['JP','JAPAN'],['KA','KA'],['KC','KC'],['KD','KD'],['KE','KE'],['KG','KG'],['KH','KH'],['KI','KI'],['KK','KK'],['KM','KM'],['KN','KN'],['KR','KOREA2'],['KW','KUWAIT'],['KX','KX'],['KZ','KZ'],['LA','LA'],['LB','LB'],['LC','LC'],['LI','LIECHTENSTEIN'],['LK','SRI LANKA'],['LR','LR'],['LS','LS'],['LT','LITHUANIA'],['LU','LUXEMBOURG'],['LV','LV'],['MA','MOROCCO'],['MC','MC'],['MD','MOLDOVA'],['ME','MONTENEGRO'],['MF','MF'],['MG','MADAGASCAR'],['MK','MACEDONIA'],['ML','ML'],['MM','MM'],['MN','MONGOLIA'],['MO','MACAO'],['MP','MP'],['MQ','MQ'],['MR','MR'],['MS','MS'],['MT','MT'],['MU','MU'],['MV','MV'],['MW','MALAWI'],['MX','MEXICO'],['MY','MALAYSIA'],['MZ','MZ'],['NA','NAMIBIA'],['NC','NC'],['NE','NE'],['NG','NIGERIA'],['NI','NI'],['NL','NETHERLANDS'],['NO','NORWAY'],['NP','NEPAL'],['NR','NAURU'],['NZ','NEW ZEALAND'],['OM','OMAN'],['PA','PANAMA'],['PE','PERU'],['PF','PF'],['PG','PG'],['PH','PHILIPPINES'],['PK','PAKISTAN'],['PL','POLAND'],['PM','PM'],['PT','PORTUGAL'],['PW','PALAU'],['PY','PARAGUAY'],['Q1','Q1'],['Q2','Q2'],['QA','QATAR'],['RE','RE'],['RO','ROMANIA'],['RS','SERBIA'],['RU','RUSSIA'],['RW','RWANDA'],['SA','SAUDI ARABIA'],['SC','SEYCHELLES'],['SE','SWEDEN'],['SG','SINGAPORE'],['SI','SLOVENIA'],['SK','SLOVAKIA'],['SL','SIERRA LEONE'],['SM','SAN MARINO'],['SN','SENEGAL'],['SR','SR'],['ST','ST'],['SV','SV'],['SZ','SZ'],['TC','TURKS'],['TD','TD'],['TF','TF'],['TG','TG'],['TH','THAILAND'],['TJ','TJ'],['TL','TL'],['TM','TURKMENISTAN'],['TN','TUNISIA'],['TR','TURKEY'],['TT','TT'],['TW','TAIWAN'],['TZ','TZ'],['UG','UGANDA'],['UM','UM'],['US','USA'],['UY','URUGUAY'],['UZ','UZBEKISTAN'],['VA','VATICAN CITY'],['VC','VC'],['VE','VENEZUELA'],['VG','VG'],['VN','VN'],['VU','VU'],['WF','WF'],['WS','WS'],['X0','X0'],['X1','X1'],['X2','X2'],['X3','X3'],['XA','XA'],['XB','XB'],['XR','XR'],['XS','XS'],['XT','XT'],['XU','XU'],['XV','XV'],['XW','XW'],['XX','XX'],['XY','XY'],['XZ','XZ'],['Y1','Y1'],['Y2','Y2'],['Y3','Y3'],['Y4','Y4'],['Y5','Y5'],['Y6','Y6'],['Y7','Y7'],['YE','YEMEN'],['YT','YT'],['ZA','SOUTH AFRICA'],['ZM','ZAMBIA'],['ZW','ZIMBABWE'],['AO','AO'],['BN','BN'],['BY','BY'],['CA','CANADA'],['CN','CHINA'],['DJ','DJ'],['EG','EGYPT'],['ER','ER'],['EU','EUROPE'],['GT','GUATEMALA'],['GU','GUAM'],['JP','JAPAN'],['KY','KY'],['LY','LY'],['NF','NF'],['NU','NU'],['PR','PUERTO RICO'],['RU','RUSSIA'],['SB','SB'],['SO','SOMALIA'],['TO','TO'],['TV','TUVALU'],['TW','TAIWAN'],['UA','UKRAINE'],['VI','VI']];
+
+hp = features('hpamp');
+nphy = features('11n');
+acwave2 = features('11acwave2'); 
+var cprefix = 'advanced_wireless';
+function verifyFields(focused, quiet) {
+for (var uidx = 0; uidx < wl_ifaces.length; ++uidx) {
+if (wl_sunit(uidx) < 0) {
+var u = wl_unit(uidx);
+var sm = nvram['wl'+u+'_security_mode'];
+if (!v_range('_f_wl'+u+'_distance', quiet, 0, 99999)) return 0;
+if (!v_range('_wl'+u+'_maxassoc', quiet, 0, 255)) return 0;
+if (!v_range('_wl'+u+'_bcn', quiet, 1, 65535)) return 0;
+if (!v_range('_wl'+u+'_dtim', quiet, 1, 255)) return 0;
+if (!v_range('_wl'+u+'_frag', quiet, 256, 2346)) return 0;
+if (!v_range('_wl'+u+'_rts', quiet, 0, 2347)) return 0;
+if (!v_range('_wl'+u+'_country_rev', quiet, 0, 999)) return 0;
+if ((E('_wl'+u+'_txpwr').value != 0) && !v_range(E('_wl'+u+'_txpwr'), quiet, 5, hp ? 251 : 1000)) return 0;
+if ((E('_wl'+u+'_psta_inact').value != 0) && !v_range(E('_wl'+u+'_psta_inact'), quiet, 60, 3600)) return 0;
+if ((E('_wl'+u+'_user_rssi').value != 0) && !v_range(E('_wl'+u+'_user_rssi'), quiet, -90, -45)) return 0;
+if ((E('_wl'+u+'_mfp').value != 0) && (sm != "wpa2_personal") && (sm != "wpa2_enterprise")) {
+ferror.set('_wl'+u+'_mfp', 'Protected Management Frames only possible for WPA2', quiet);
+return 0;
+}
+else
+ferror.clear('_wl'+u+'_mfp');
+var b = E('_wl'+u+'_wme').value == 'off';
+E('_wl'+u+'_wme_no_ack').disabled = b;
+E('_wl'+u+'_wme_apsd').disabled = b;
+}
+}
+return 1;
+}
+function save() {
+var fom;
+var n;
+var router_reboot = 0;
+if (!verifyFields(null, false)) return;
+fom = E('t_fom');
+for (var uidx = 0; uidx < wl_ifaces.length; ++uidx) {
+if (wl_sunit(uidx) < 0) {
+var u = wl_unit(uidx);
+var u_pci = (u+1);
+var c_code = E('_wl'+u+'_country_code').value;
+var c_rev = E('_wl'+u+'_country_rev').value;
+n = E('_f_wl'+u+'_distance').value * 1;
+E('_wl'+u+'_distance').value = n ? n : '';
+if (nvram['wl'+u+'_country_code'] != c_code || nvram['wl'+u+'_country_rev'] != c_rev)
+router_reboot = 1;
+if (nvram[+u+':ccode'].length > 0) 
+E('_'+u+':ccode').value = c_code;
+if (nvram['pci/'+u_pci+'/1/ccode'].length > 0) 
+E('_pci/'+u_pci+'/1/ccode').value = c_code;
+if (nvram[+u+':regrev'].length > 0)
+E('_'+u+':regrev').value = c_rev;
+if (nvram['pci/'+u_pci+'/1/regrev'].length > 0)
+E('_pci/'+u_pci+'/1/regrev').value = c_rev;
+E('_wl'+u+'_nmode_protection').value = E('_wl'+u+'_gmode_protection').value;
+E('_wl'+u+'_txbf_bfr_cap').value = E('_wl'+u+'_txbf').value; 
+E('_wl'+u+'_txbf_bfe_cap').value = E('_wl'+u+'_txbf').value;
+E('_wl'+u+'_txbf_imp').value = E('_wl'+u+'_itxbf').value; 
+E('_wl'+u+'_bss_maxassoc').value = E('_wl'+u+'_maxassoc').value; 
+var wb_enable = E('_wl'+u+'_wmf_bss_enable').value;
+E('_wl'+u+'_igs').value = wb_enable; 
+E('_wl'+u+'_wmf_ucigmp_query').value = wb_enable;
+E('_wl'+u+'_wmf_mdata_sendup').value = wb_enable;
+E('_wl'+u+'_wmf_ucast_upnp').value = wb_enable;
+E('_wl'+u+'_wmf_igmpq_filter').value = wb_enable;
+}
+}
+if (hp) {
+if ((E('_wlx_hpamp').value != nvram.wlx_hpamp) || (E('_wlx_hperx').value != nvram.wlx_hperx)) {
+fom._service.disabled = 1;
+fom._reboot.value = 1;
+form.submit(fom, 0);
+return;
+}
+}
+else {
+E('_wlx_hpamp').disabled = 1;
+E('_wlx_hperx').disabled = 1;
+}
+if (router_reboot && confirm("Router must be rebooted to apply changed country settings. Reboot now? (and commit changes to NVRAM)")) {
+fom._service.disabled = 1;
+fom._reboot.value = 1;
+form.submit(fom, 0);
+}
+else { 
+form.submit(fom, 1);
+}
+}
+function init() {
+if (((c = cookie.get(cprefix + '_notes_vis')) != null) && (c == '1')) {
+toggleVisibility(cprefix, 'notes');
+}
+eventHandler();
+}
+</script>
+</head>
+<body onload="init()">
+<form id="t_fom" method="post" action="http://localhost/tomato.cgi">
+<table id="container">
+<tr><td colspan="2" id="header">
+<div class="title"><a href="index.html">FreshTomato Archived 24/03/2026</a></div>
+<div class="version">Version 2025.5 on Netgear R8000<span class="blinking bl2"><script>
+anonupdate = {	update: 'no'
+};
+ anon_update()</script>&nbsp;</span></div>
+</td></tr>
+<tr id="body"><td id="navi"><script>navi()</script></td>
+<td id="content">
+<div id="ident">eros | <script>wikiLink();</script></div>
+<input type="hidden" name="_nextpage" value="advanced-wireless.asp">
+<input type="hidden" name="_nextwait" value="10">
+<input type="hidden" name="_service" value="*">
+<input type="hidden" name="_reboot" value="0">
+<script>
+for (var uidx = 0; uidx < wl_ifaces.length; ++uidx) {
+if (wl_sunit(uidx) < 0) {
+var u = wl_unit(uidx);
+var u_pci = (u+1);
+W('<input type="hidden" id="_wl'+u+'_distance" name="wl'+u+'_distance">');
+if (nvram[+u+':ccode'])
+W('<input type="hidden" id="_'+u+':ccode" name="'+u+':ccode">');
+if (nvram['pci/'+u_pci+'/1/ccode'])
+W('<input type="hidden" id="_pci/'+u_pci+'/1/ccode" name="pci/'+u_pci+'/1/ccode">');
+if (nvram[+u+':regrev'])
+W('<input type="hidden" id="_'+u+':regrev" name="'+u+':regrev">');
+if (nvram['pci/'+u_pci+'/1/regrev'])
+W('<input type="hidden" id="_pci/'+u_pci+'/1/regrev" name="pci/'+u_pci+'/1/regrev">');
+W('<input type="hidden" id="_wl'+u+'_nmode_protection" name="wl'+u+'_nmode_protection">');
+W('<input type="hidden" id="_wl'+u+'_txbf_bfr_cap" name="wl'+u+'_txbf_bfr_cap">');
+W('<input type="hidden" id="_wl'+u+'_txbf_bfe_cap" name="wl'+u+'_txbf_bfe_cap">');
+W('<input type="hidden" id="_wl'+u+'_txbf_imp" name="wl'+u+'_txbf_imp">');
+W('<input type="hidden" id="_wl'+u+'_bss_maxassoc" name="wl'+u+'_bss_maxassoc">');
+W('<input type="hidden" id="_wl'+u+'_igs" name="wl'+u+'_igs">');
+W('<input type="hidden" id="_wl'+u+'_wmf_ucigmp_query" name="wl'+u+'_wmf_ucigmp_query">');
+W('<input type="hidden" id="_wl'+u+'_wmf_mdata_sendup" name="wl'+u+'_wmf_mdata_sendup">');
+W('<input type="hidden" id="_wl'+u+'_wmf_ucast_upnp" name="wl'+u+'_wmf_ucast_upnp">');
+W('<input type="hidden" id="_wl'+u+'_wmf_igmpq_filter" name="wl'+u+'_wmf_igmpq_filter">');
+W('<div class="section-title">Wireless settings for: '+wl_display_ifname(uidx)+'<\/div>');
+W('<div class="section">');
+at = ((nvram['wl'+u+'_security_mode'] != "wep") && (nvram['wl'+u+'_security_mode'] != "radius") && (nvram['wl'+u+'_security_mode'] != "disabled"));
+createFieldTable('', [
+{ title: 'Authentication Type', name: 'wl'+u+'_auth', type: 'select',
+options: [['0','Auto *'],['1','Shared Key']], attrib: at ? 'disabled' : '',
+value: at ? 0 : nvram['wl'+u+'_auth'] },
+{ title: 'Protected Management Frames', name: 'wl'+u+'_mfp', type: 'select', options: [['0','Disable *'],['1','Capable'],['2','Required']],
+value: nvram['wl'+u+'_mfp'] },
+{ title: 'Basic Rate', name: 'wl'+u+'_rateset', type: 'select', options: [['default','Default *'],['12','1-2 Mbps'],['all','All']],
+value: nvram['wl'+u+'_rateset'] },
+{ title: 'Beacon Interval', name: 'wl'+u+'_bcn', type: 'text', maxlen: 5, size: 7,
+suffix: ' <small>(range: 1 - 65535; default: 100)<\/small>', value: nvram['wl'+u+'_bcn'] },
+{ title: 'CTS Protection Mode', name: 'wl'+u+'_gmode_protection', type: 'select', options: [['off','Disable *'],['auto','Auto']],
+value: nvram['wl'+u+'_gmode_protection'] },
+{ title: 'Regulatory Mode', name: 'wl'+u+'_reg_mode', type: 'select',
+options: [['off', 'Off *'],['d', '802.11d'],['h', '802.11h']],
+value: nvram['wl'+u+'_reg_mode'] },
+{ title: 'Country / Region', name: 'wl'+u+'_country_code', type: 'select',
+options: wl_countries, value: nvram['wl'+u+'_country_code'] },
+{ title: 'Country Rev', name: 'wl'+u+'_country_rev', type: 'text', maxlen: 3, size: 7,
+suffix: ' <small>(range: 0 - 999)<\/small>', value: nvram['wl'+u+'_country_rev'] },
+{ title: 'Bluetooth Coexistence', name: 'wl'+u+'_btc_mode', type: 'select',
+options: [['0', 'Disable *'],['1', 'Enable'],['2', 'Preemption']],
+value: nvram['wl'+u+'_btc_mode'], hidden: (nvram['wl'+u+'_nband'] == 1) },
+{ title: 'Distance / ACK Timing', name: 'f_wl'+u+'_distance', type: 'text', maxlen: 5, size: 7,
+suffix: ' <small>meters<\/small>&nbsp;&nbsp;<small>(range: 0 - 99999; 0 = use default)<\/small>',
+value: (nvram['wl'+u+'_distance'] == '') ? '0' : nvram['wl'+u+'_distance'] },
+{ title: 'Inactivity Timer', name: 'wl'+u+'_psta_inact', type: 'text', maxlen: 4, size: 6,
+suffix: ' <small>(range: 60 - 3600 seconds; default: 0 (disabled))<\/small>', value: nvram['wl'+u+'_psta_inact'], hidden: (nvram['wl'+u+'_mode'] != 'psta') },
+{ title: 'Roaming Assistant', name: 'wl'+u+'_user_rssi', type: 'text', maxlen: 3, size: 5,
+suffix: ' <small>(range: -90 ~ -45 (RSSI-Value); default: 0 (disabled))<\/small>', value: nvram['wl'+u+'_user_rssi'] },
+{ title: 'DTIM Interval', name: 'wl'+u+'_dtim', type: 'text', maxlen: 3, size: 5,
+suffix: ' <small>(range: 1 - 255; default: 1)<\/small>', value: nvram['wl'+u+'_dtim'] },
+{ title: 'Fragmentation Threshold', name: 'wl'+u+'_frag', type: 'text', maxlen: 4, size: 6,
+suffix: ' <small>(range: 256 - 2346; default: 2346)<\/small>', value: nvram['wl'+u+'_frag'] },
+{ title: 'Frame Burst', name: 'wl'+u+'_frameburst', type: 'select', options: [['off','Disable *'],['on','Enable']],
+value: nvram['wl'+u+'_frameburst'] },
+{ title: 'HP', hidden: !hp || (uidx > 0) },
+{ title: 'Amplifier', indent: 2, name: 'wlx_hpamp' + (uidx > 0 ? uidx + '' : ''), type: 'select', options: [['0','Disable'],['1','Enable *']],
+value: nvram.wlx_hpamp != '0', hidden: !hp || (uidx > 0) },
+{ title: 'Enhanced RX Sensitivity', indent: 2, name: 'wlx_hperx' + (uidx > 0 ? uidx + '' : ''), type: 'select', options: [['0','Disable *'],['1','Enable']],
+value: nvram.wlx_hperx != '0', hidden: !hp || (uidx > 0) },
+{ title: 'Maximum Clients', name: 'wl'+u+'_maxassoc', type: 'text', maxlen: 3, size: 5,
+suffix: ' <small>(range: 1 - 255; default: 128)<\/small>', value: nvram['wl'+u+'_maxassoc'] },
+{ title: 'Multicast Rate', name: 'wl'+u+'_mrate', type: 'select',
+options: [['0','Auto *'],['1000000','1 Mbps'],['2000000','2 Mbps'],['5500000','5.5 Mbps'],['6000000','6 Mbps'],['9000000','9 Mbps'],['11000000','11 Mbps'],['12000000','12 Mbps'],['18000000','18 Mbps'],['24000000','24 Mbps'],['36000000','36 Mbps'],['48000000','48 Mbps'],['54000000','54 Mbps']],
+value: nvram['wl'+u+'_mrate'] },
+{ title: 'Preamble', name: 'wl'+u+'_plcphdr', type: 'select', options: [['long','Long *'],['short','Short']],
+value: nvram['wl'+u+'_plcphdr'] },
+{ title: '802.11n Preamble', name: 'wl'+u+'_mimo_preamble', type: 'select', options: [['auto','Auto'],['mm','Mixed Mode *'],['gf','Green Field'],['gfbcm','GF-BRCM']],
+value: nvram['wl'+u+'_mimo_preamble'], hidden: !nphy },
+{ title: 'Overlapping BSS Coexistence', name: 'wl'+u+'_obss_coex', type: 'select', options: [['0','Off *'],['1','On']],
+value: nvram['wl'+u+'_obss_coex'], hidden: !nphy },
+{ title: 'RTS Threshold', name: 'wl'+u+'_rts', type: 'text', maxlen: 4, size: 6,
+suffix: ' <small>(range: 0 - 2347; default: 2347)<\/small>', value: nvram['wl'+u+'_rts'] },
+{ title: 'Transmit Power', name: 'wl'+u+'_txpwr', type: 'text', maxlen: 4, size: 5,
+suffix: hp ?
+' <small>mW (before amplification)<\/small>&nbsp;&nbsp;<small>(range: 5 - 251; default: 10)<\/small>' :
+' <small>mW<\/small>&nbsp;&nbsp;<small>(range: 5 - 1000, override regulatory and other limitations; use 0 for country default)<\/small>',
+value: nvram['wl'+u+'_txpwr'] },
+{ title: 'Transmission Rate', name: 'wl'+u+'_rate', type: 'select',
+options: [['0','Auto *'],['1000000','1 Mbps'],['2000000','2 Mbps'],['5500000','5.5 Mbps'],['6000000','6 Mbps'],['9000000','9 Mbps'],['11000000','11 Mbps'],['12000000','12 Mbps'],['18000000','18 Mbps'],['24000000','24 Mbps'],['36000000','36 Mbps'],['48000000','48 Mbps'],['54000000','54 Mbps']],
+value: nvram['wl'+u+'_rate'] },
+{ title: 'Interference Mitigation', name: 'wl'+u+'_mitigation', type: 'select',
+options: [['0','None *'],['1','Non-WLAN'],['2','WLAN Manual'],['3','WLAN Auto'],['4','WLAN Auto with Noise Reduction']],
+value: nvram['wl'+u+'_mitigation'], hidden: (nvram['wl'+u+'_phytype'] == 'v') },
+{ title: 'AC-PHY Interference Mitigation', name: 'wl'+u+'_mitigation_ac', type: 'select',
+options: [['0','None *'],['1','desense based on glitch count (opt. 1)'],['2','limit pktgain based on hwaci (opt. 2)'],['4','limit pktgain based on w2/nb (opt. 3)'],['3','opt. 1 AND opt. 2'],['5','opt. 1 AND opt. 3'],['6','opt. 2 AND opt. 3'],['7','opt. 1 AND opt. 2 AND opt. 3']],
+value: nvram['wl'+u+'_mitigation_ac'], hidden: (nvram['wl'+u+'_phytype'] != 'v') },
+{ title: 'WMM', name: 'wl'+u+'_wme', type: 'select', options: [['auto','Auto'],['off','Disable'],['on','Enable *']], value: nvram['wl'+u+'_wme'] },
+{ title: 'No ACK', name: 'wl'+u+'_wme_no_ack', indent: 2, type: 'select', options: [['off','Disable *'],['on','Enable']],
+value: nvram['wl'+u+'_wme_no_ack'] },
+{ title: 'APSD Mode', name: 'wl'+u+'_wme_apsd', indent: 2, type: 'select', options: [['off','Disable'],['on','Enable *']],
+value: nvram['wl'+u+'_wme_apsd'] },
+{ title: 'Wireless Multicast Forwarding', name: 'wl'+u+'_wmf_bss_enable', type: 'select', options: [['0','Disable *'],['1','Enable']],
+value: nvram['wl'+u+'_wmf_bss_enable'] },
+{ title: 'Modulation Scheme (Requires Wireless Network Mode set to Auto)', name: 'wl'+u+'_turbo_qam', type: 'select', options: [['0','Up to MCS 7 (802.11n)'],['1','Up to MCS 9 (TurboQAM/256-QAM) *']
+],
+value: nvram['wl'+u+'_turbo_qam'], hidden: (!acwave2 && ((nvram['wl'+u+'_phytype'] != 'v') || (nvram['wl'+u+'_nband'] == 1))) },
+{ title: 'Explicit beamforming', name: 'wl'+u+'_txbf', type: 'select', options: [['0','Disable'],['1','Enable *']],
+value: nvram['wl'+u+'_txbf'], hidden: (nvram['wl'+u+'_corerev'] < 40) },
+{ title: 'Universal/Implicit beamforming', name: 'wl'+u+'_itxbf', type: 'select', options: [['0','Disable'],['1','Enable *']],
+value: nvram['wl'+u+'_itxbf'], hidden: (nvram['wl'+u+'_corerev'] < 40) },
+{ title: 'Optimized for Xbox', name: 'wl'+u+'_optimizexbox', type: 'select', options: [['0','Disable *'],['1','Enable']],
+suffix: ' <small>(Default will enable LDPC cap.)<\/small>', value: nvram['wl'+u+'_optimizexbox'], hidden: (nvram['wl'+u+'_phytype'] != 'v') },
+{ title: 'Air Time Fairness', name: 'wl'+u+'_atf', type: 'select', options: [['0','Disable *'],['1','Enable']],
+value: nvram['wl'+u+'_atf'] }
+]);
+W('<\/div>');
+}
+}
+</script>
+<div class="section"><small>The default settings are indicated with an asterisk <b style="font-size:1.5em">*</b> symbol.</small></div>
+<div class="section-title">Notes <small><i><a href="javascript:toggleVisibility(cprefix,'notes');" id="toggleLink-notes"><span id="sesdiv_notes_showhide">(Show)</span></a></i></small></div>
+<div class="section" id="sesdiv_notes" style="display:none">
+<i>Country / Region and Country Rev EXAMPLES:</i><br>
+<ul>
+<li><b>EU / 13</b> - Country: EU (Europe) AND Country Rev: 13 (Asus default setup for Germany and SDK6 router RT-N18U, RT-AC56U, RT-AC68U C1)</li>
+<li><b>EU / 33</b> - Country: EU (Europe) AND Country Rev: 33 (Asus default setup for Germany and SDK6 router RT-AC66U_B1)</li>
+<li><b>US / 0</b> - Country: US (USA) AND Country Rev: 0 (Asus default setup for USA and SDK6 router RT-AC68U A1/A2)</li>
+<li><b>Q2 / 96</b> - Country: Q2 (USA) AND Country Rev: 96 (Asus default setup for USA and SDK7 router RT-AC3200)</li>
+<li><b>Q2 / 33</b> - Country: Q2 (USA) AND Country Rev: 33 (Asus default setup for USA and SDK6 router RT-AC68U C1)</li>
+<li><b>Q2 / 40</b> - Country: Q2 (USA) AND Country Rev: 40 (Asus default setup for USA and SDK6 router RT-AC68U B1/B2)</li>
+<li><b>Q2 / 61</b> - Country: Q2 (USA) AND Country Rev: 61 (Asus default setup for USA and SDK6 router RT-AC66U_B1 / RT-AC1750_B1)</li>
+<li><b>SG / 12</b> - Country: SG (Singapore) AND Country Rev: 12 (default *)</li>
+</ul>
+<i>Further Notes:</i><br>
+<ul>
+<li>Please select the same country code and rev for all wireless interfaces and have a look at the <a href="https://wiki.freshtomato.org/doku.php/advanced-wireless#country_region" class="new_window">FT Wiki</a></li>
+<li>Country code AND rev define the possible channel list, power and other regulations</li>
+<li>Leave default values if you are not sure what you are doing!</li>
+<li>Info: wireless driver supports ~2000 combinations</li>
+<li>Inactivity Timer: Media Bridge Mode will create a virtual interface wlX.Y for every client device connected to the router. Remove virtual interface(s) after inactivity again.</li>
+<li>Roaming Assistant: Do not enable wireless bandsteering (BSD) at the same time!</li>
+</ul>
+</div>
+<div id="footer">
+<span id="footer-msg"></span>
+<input type="button" value="Save" id="save-button" onclick="save()">
+<input type="button" value="Cancel" id="cancel-button" onclick="reloadPage();">
+</div>
+</td></tr>
+</table>
+</form>
+<script>insOvl();verifyFields(null, true);</script>
+</body>
+
+<!-- Mirrored from localhost/advanced-wireless.asp by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 24 Mar 2026 02:51:21 GMT -->
+</html>

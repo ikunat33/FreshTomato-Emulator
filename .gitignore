@@ -1,0 +1,10 @@
+# Python junk
+__pycache__/
+*.pyc
+
+# Local data / Logs
+server.log
+emulator.nvram
+# OS junk
+.DS_Store
+

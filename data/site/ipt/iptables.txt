@@ -1,0 +1,67 @@
+Chain INPUT (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 DROP       all  --  *      *       0.0.0.0/0            0.0.0.0/0            state INVALID
+ 146K   39M ACCEPT     all  --  *      *       0.0.0.0/0            0.0.0.0/0            state RELATED,ESTABLISHED
+   16   968 shlimit    tcp  --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:22 state NEW
+  230 16710 ACCEPT     all  --  lo     *       0.0.0.0/0            0.0.0.0/0           
+29833 1805K ACCEPT     all  --  br0    *       0.0.0.0/0            0.0.0.0/0           
+
+Chain FORWARD (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 ACCEPT     all  --  br0    br0     0.0.0.0/0            0.0.0.0/0           
+    0     0 DROP       all  --  *      *       0.0.0.0/0            0.0.0.0/0            state INVALID
+    0     0 ACCEPT     all  --  *      *       0.0.0.0/0            0.0.0.0/0            state RELATED,ESTABLISHED
+    0     0 ACCEPT     esp  --  vlan2  *       0.0.0.0/0            0.0.0.0/0           
+    0     0 ACCEPT     ah   --  vlan2  *       0.0.0.0/0            0.0.0.0/0           
+    0     0 ACCEPT     udp  --  vlan2  *       0.0.0.0/0            0.0.0.0/0            udp dpt:500
+    0     0 ACCEPT     udp  --  vlan2  *       0.0.0.0/0            0.0.0.0/0            udp dpt:4500
+    0     0 wanin      all  --  vlan2  *       0.0.0.0/0            0.0.0.0/0           
+    0     0 wanout     all  --  *      vlan2   0.0.0.0/0            0.0.0.0/0           
+    0     0 ACCEPT     all  --  br0    *       0.0.0.0/0            0.0.0.0/0           
+
+Chain OUTPUT (policy ACCEPT 193K packets, 117M bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain shlimit (1 references)
+ pkts bytes target     prot opt in     out     source               destination         
+   16   968            all  --  *      *       0.0.0.0/0            0.0.0.0/0            recent: SET name: shlimit side: source mask: 255.255.255.255
+    0     0 DROP       all  --  *      *       0.0.0.0/0            0.0.0.0/0            recent: UPDATE seconds: 60 hit_count: 4 name: shlimit side: source mask: 255.255.255.255
+
+Chain wanin (1 references)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain wanout (1 references)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain PREROUTING (policy ACCEPT 72829 packets, 11M bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain INPUT (policy ACCEPT 29828 packets, 1801K bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain OUTPUT (policy ACCEPT 245 packets, 20382 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain POSTROUTING (policy ACCEPT 230 packets, 16710 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 MASQUERADE  all  --  *      vlan2   0.0.0.0/0            0.0.0.0/0           
+   15  3672 SNAT       all  --  *      br0     20.30.40.0/28        20.30.40.0/28        to:20.30.40.1
+
+Chain WANPREROUTING (0 references)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain PREROUTING (policy ACCEPT 220K packets, 51M bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain INPUT (policy ACCEPT 177K packets, 41M bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain FORWARD (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 TCPMSS     tcp  --  *      *       0.0.0.0/0            0.0.0.0/0            tcp flags:0x06/0x02 TCPMSS clamp to PMTU
+
+Chain OUTPUT (policy ACCEPT 193K packets, 117M bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain POSTROUTING (policy ACCEPT 193K packets, 117M bytes)
+ pkts bytes target     prot opt in     out     source               destination         

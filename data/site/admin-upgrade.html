@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+
+<!-- Mirrored from localhost/admin-upgrade.asp by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 24 Mar 2026 02:51:42 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>[eros] Admin: Upgrade</title>
+<link rel="stylesheet" type="text/css" href="tomato-2.css">
+<% css(); %>
+<script src="tomato-2.js"></script>
+<script>
+//	
+MAX_BRIDGE_ID = 3;
+MAX_VLAN_ID = 15;
+MAXWAN_NUM = 4;
+MAX_PORT_ID = 4
+var xifs = [['wan','wan2','wan3','wan4','lan','lan1','lan2','lan3'],['WAN0','WAN1','WAN2','WAN3','LAN0','LAN1','LAN2','LAN3']];
+
+nvram = {
+	'jffs2_on': '0',
+	'jffs2_auto_unmount': '0',
+	'remote_upgrade': '1',
+	'wl_unit': '0',
+	'http_id': 'TID3542708505caa3dc',
+	'web_mx': 'status,bwm',
+	'web_pb': '',
+	'os_updated': '0'};
+
+//	
+sysinfo = {
+	uptime: 1107059,
+	uptime_s: '12 days, 19h 30m 59s',
+	loads: [192, 960, 2976],
+	totalram: 261656576,
+	freeram: 226848768,
+	bufferram: 5144576,
+	cached: 11784192,
+	totalswap: 0,
+	freeswap: 0,
+	totalfreeram: 245284864,
+	procs: 51,
+	flashsize: 128,
+	systemtype: 'ARMv7 Processor rev 0 (v7l)',
+	cpuclk: '1000 MHz (dual',
+	cputemp: '47',
+	wlsense: 'eth2: 2.4G - --&#176;C&nbsp;/&nbsp;--&#176;F&nbsp;&nbsp;&nbsp;&nbsp;eth1: 5G - --&#176;C&nbsp;/&nbsp;--&#176;F&nbsp;&nbsp;&nbsp;&nbsp;eth3: 5G - --&#176;C&nbsp;/&nbsp;--&#176;F',
+	cfeversion: 'v1.0.8',
+	jiffies: '130051 0 407210 220870027 151 0 4294 0 0 0'
+};
+
+function clock() {
+var t = ((new Date()).getTime() - startTime) / 1000;
+elem.setInnerHTML('afu-time', Math.floor(t / 60)+':'+Number(Math.floor(t % 60)).pad(2));
+}
+function upgrade() {
+var name;
+var i;
+var fom = document.form_upgrade;
+var ext;
+name = fixFile(fom.file.value);
+if (name.search(/\.(bin|trx|chk)$/i) == -1) {
+alert('Expecting a ".bin" or ".trx" file');
+return;
+}
+if (!confirm('Are you sure you want to upgrade using '+name+'?'))
+return;
+E('afu-upgrade-button').disabled = 1;
+elem.display('afu-input', 0);
+E('content').style.verticalAlign = 'middle';
+elem.display('afu-progress', 1);
+elem.display('navi', 0)
+elem.display('ident', 0)
+startTime = (new Date()).getTime();
+setInterval('clock()', 800);
+fom.action += '?_reset='+(E('f_reset').checked ? 1 : 0);
+form.addIdAction(fom);
+fom.submit();
+}
+function earlyInit() {
+E('upgradenotice').style.display = (nvram.remote_upgrade == 1 ? 'none' : 'block');
+E('afu-size').innerHTML = '&nbsp; '+scaleSize(sysinfo.totalfreeram)+'&nbsp; <small>(approx. size that can be buffered completely in RAM)<\/small>';
+if (nvram.jffs2_on != 0 && nvram.jffs2_auto_unmount == 0) {
+E('afu-warn').style.display = 'block';
+E('afu-input').style.display = 'none';
+}
+insOvl();
+}
+</script>
+</head>
+<body>
+<table id="container">
+<tr><td colspan="2" id="header">
+<div class="title"><a href="index.html">FreshTomato Archived 24/03/2026</a></div>
+<div class="version">Version 2025.5 on Netgear R8000<span class="blinking bl2"><script>
+anonupdate = {	update: 'no'
+};
+ anon_update()</script>&nbsp;</span></div>
+</td></tr>
+<tr id="body"><td id="navi"><script>navi()</script></td>
+<td id="content">
+<div id="ident">eros | <script>wikiLink();</script></div>
+<div id="afu-input">
+<div class="section-title">Upgrade Firmware</div>
+<div class="section">
+<div class="fields" id="upgradenotice" style="display:none"><div class="about"><b>Note: Remote upgrade is disabled. You can enable it (not recommended) <a href="admin-access.html">here</a>.</b></div></div>
+<div>
+<form name="form_reset" action="javascript:{}">
+<div class="afu-form">
+<input type="checkbox" id="f_reset">&nbsp; &nbsp; Erase all data in NVRAM. Optional. This is performed between the firmware upload and the reboot.
+</div>
+</form>
+<div class="afu-form">Select a valid <a href="https://freshtomato.org/downloads/">firmware</a> to install (.trx or .bin):</div>
+<form name="form_upgrade" method="post" action="http://localhost/upgrade.cgi" enctype="multipart/form-data">
+<div class="afu-form">
+<input type="file" name="file" class="upgrade-file">
+<p>
+<input type="button" id="afu-upgrade-button" value="Upgrade" onclick="upgrade()">
+</div>
+</form>
+<table class="afu-info-table"><tr>
+<td>Current Version:</td>
+<td>&nbsp; 2025.5 K26ARM7 USB VPN-64K</td>
+</tr>
+<tr>
+<td>Free Memory:</td>
+<td id="afu-size"></td>
+</tr></table>
+</div>
+</div>
+</div>
+<div class="note-warning" id="afu-warn">
+<b>Upgrading firmware with JFFS enabled is not possible. You might now:</b><br><br>
+- <a href="admin-jffs2.html">Manually unmount the JFFS partition</a> first before re-attempting the upgrade<br><br>
+- <a href="admin-access.html">Enable the Unmount JFFS during upgrade</a> option<br><br>
+In either cases make sure you have a backup of the content as, due to the operation performed, it is not guaranteed the content of JFFS will be preserved. 
+</div>
+<div id="afu-progress" style="display:none;margin:auto">
+<img src="spin.svg" alt="" style="vertical-align:baseline"> &nbsp;<span id="afu-time">0:00</span><br>
+Please wait while the firmware is uploaded &amp; flashed.<br>
+<b>Warning:</b> Do not interrupt this browser or the router!<br>
+</div>
+<div id="footer">
+&nbsp;
+</div>
+</td></tr>
+</table>
+<script>earlyInit();</script>
+</body>
+
+<!-- Mirrored from localhost/admin-upgrade.asp by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 24 Mar 2026 02:51:51 GMT -->
+</html>
