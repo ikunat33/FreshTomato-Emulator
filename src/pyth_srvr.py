@@ -12,7 +12,7 @@ ROOT_DIR = SCRIPT_DIR.parent
 PORT = 80
 WEB_ROOT =  ROOT_DIR / "data" / "site"
 DEFAULT_PAGE = WEB_ROOT / "status-overview.html"
-LOG_FILE = WEB_ROOT / "server.log"
+LOG_FILE = ROOT_DIR / "server.log"
 DEFAULT_MAX_LOG = 2
 
 DATA_EXTS = ('.jsx', '.js', '.asp', '.html', '.txt', '.json')
